@@ -1,3 +1,4 @@
+import asyncio
 import os
 from typing import Literal
 from dotenv import load_dotenv
@@ -8,6 +9,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 load_dotenv()
 MODE = os.environ.get("LLM_MODE", "tiruan")
+JEDA = float(os.environ.get("LLM_JEDA", "0"))  # jeda buatan (detik) di mode tiruan, buat uji tombol Batal
 BASE = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
 MODEL = os.environ.get("LLM_MODEL", "llama3.2")
 KUNCI = os.environ.get("LLM_API_KEY", "")
@@ -29,6 +31,7 @@ class Ringkasan(BaseModel):
 @app.post("/ringkas", response_model=Ringkasan)
 async def ringkas(m: TeksIn):
     if MODE == "tiruan":
+        await asyncio.sleep(JEDA)
         return Ringkasan(
             poin=["Ini poin pertama dari ringkasan contoh.", "Ini poin kedua dari ringkasan contoh."],
             kategori="lainnya",
